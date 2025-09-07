@@ -1,0 +1,15 @@
+🚨 CodApt Emergency Response AI Platform
+
+CodApt is an intelligent disaster response coordination platform that leverages AI-powered agents to orchestrate emergency management operations. Built for climate emergencies, it transforms how responders coordinate resources and manage crisis situations in real-time.
+
+Key Features:
+- AI Agent Command Center for autonomous disaster response coordination
+- Real-time Emergency Dashboard with live monitoring and resource tracking  
+- Intelligent resource allocation and multi-stakeholder coordination
+- Predictive crisis management with ML-powered escalation forecasting
+
+Tech Stack: React 19 + TypeScript, tRPC v11, TanStack Router/Query, Zustand, Tailwind CSS, Vite + Vinxi
+
+What Makes It Special: AI-first architecture with autonomous agents, real-time intelligence, ultra-modern stack, crisis-adaptive UI that transforms based on emergency severity, and rapid prototyping for emergency protocol deployment.
+
+Built with passion for saving lives through intelligent technology.

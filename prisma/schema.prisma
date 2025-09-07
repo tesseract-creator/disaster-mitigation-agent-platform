@@ -1,0 +1,150 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://postgres:postgres@postgres/app" // hardcoded because it's an internal docker connection
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  username  String   @unique
+  name      String?
+  avatar    String?
+  bio       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Password authentication
+  passwordHash String
+
+  // Relationships
+  projects      Project[]
+  images        Image[]
+  collaborations Collaboration[]
+  
+  @@map("users")
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  coverImage  String?
+  isPublic    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  userId        Int
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  images        Image[]
+  collaborations Collaboration[]
+
+  @@map("projects")
+}
+
+model Image {
+  id          Int      @id @default(autoincrement())
+  filename    String
+  originalName String?
+  mimeType    String
+  size        Int
+  width       Int?
+  height      Int?
+  url         String
+  thumbnailUrl String?
+  
+  // AI Generation metadata
+  isAiGenerated Boolean @default(false)
+  prompt       String?
+  model        String?
+  parameters   Json?
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relationships
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId Int?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@map("images")
+}
+
+model Collaboration {
+  id        Int      @id @default(autoincrement())
+  role      String   // 'viewer', 'editor', 'admin'
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  userId    Int
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, projectId])
+  @@map("collaborations")
+}
+
+// Stores emergency onboarding configurations captured by the UI wizard.
+model EmergencyOnboarding {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Optional: store user metadata in the future (kept standalone to avoid modifying User model)
+
+  // Context
+  orgName      String?
+  incidentType String
+  severity     String
+  region       String?
+  leadName     String?
+  leadPhone    String?
+
+  // Agents
+  evacuationCoordinator Boolean @default(false)
+  resourceLogistics     Boolean @default(false)
+  intelAnalyst          Boolean @default(false)
+  commsDispatcher       Boolean @default(false)
+  fieldOpsCopilot       Boolean @default(false)
+
+  // Integrations
+  weatherApi     Boolean @default(false)
+  capAlerts      Boolean @default(false)
+  socialSignals  Boolean @default(false)
+  traffic        Boolean @default(false)
+  mapping        Boolean @default(false)
+  hospitalStatus Boolean @default(false)
+  radioGateway   Boolean @default(false)
+
+  weatherApiKey String?
+  mappingApiKey String?
+
+  // Comms
+  sms            Boolean @default(false)
+  email          Boolean @default(false)
+  slack          Boolean @default(false)
+  radio          Boolean @default(false)
+  smsNumber      String?
+  emailFrom      String?
+  slackWorkspace String?
+  radioNetId     String?
+
+  // Safety & Governance
+  guardrails     Boolean @default(true)
+  piiFiltering   Boolean @default(true)
+  rateLimits     Boolean @default(true)
+  redTeamPrompts Boolean @default(false)
+  autoEscalation Boolean @default(true)
+
+  @@map("emergency_onboarding")
+}

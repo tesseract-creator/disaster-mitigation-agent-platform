@@ -1,0 +1,27 @@
+#!/bin/bash
+
+set -e
+cd `dirname $0`
+cd .. # .codapt
+cd .. # project root
+
+# stop all containers
+scripts/docker-compose down --remove-orphans
+
+# build
+scripts/docker-compose build
+
+# install dependencies, generate prisma client, generate route tree, push schema, and run setup
+scripts/docker-compose run --rm app bash -c "
+  echo 'Installing dependencies...' && \
+  NODE_ENV=development pnpm install && \
+  echo 'Generating Prisma client...' && \
+  pnpm exec prisma generate && \
+  echo 'Generating TanStack Router route tree...' && \
+  pnpm exec tsr generate && \
+  echo 'Pushing database schema...' && \
+  pnpm exec prisma db push --accept-data-loss && \
+  echo 'Running MinIO setup...' && \
+  pnpm exec tsx src/server/scripts/setup.ts && \
+  ( [ \"\$NODE_ENV\" = \"production\" ] && echo 'Building for production...' && pnpm build || echo 'Development mode - skipping build' )
+"
